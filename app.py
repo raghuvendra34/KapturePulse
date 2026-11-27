@@ -2,6 +2,16 @@ import datetime
 import html
 
 import streamlit as st
+import threading, time, uvicorn
+from backend import app as fastapi_app
+
+@st.cache_resource
+def boot_backend():
+    threading.Thread(target=uvicorn.run, args=(fastapi_app,), kwargs={"host": "127.0.0.1", "port": 8000}, daemon=True).start()
+    time.sleep(0.5)
+
+boot_backend()
+
 from agent import cx_graph
 
 st.set_page_config(page_title="KapturePulse AI", layout="wide")
