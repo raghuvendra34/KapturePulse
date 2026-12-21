@@ -18,12 +18,14 @@
     <img src="https://img.shields.io/badge/LangGraph-Orchestration-059669?style=for-the-badge" alt="LangGraph" />
     <img src="https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white" alt="FastAPI" />
     <img src="https://img.shields.io/badge/Gemini-AI_Engine-4285F4?style=for-the-badge&logo=google&logoColor=white" alt="Gemini" />
+    <img src="https://img.shields.io/badge/DeepEval-Evaluated-7C3AED?style=for-the-badge" alt="DeepEval" />
   </p>
 
   <p>
     <a href="#-about-the-project">About</a> •
     <a href="#-key-features">Features</a> •
     <a href="#-architecture--how-it-works">Architecture</a> •
+    <a href="#-evaluation-deepeval">Evaluation</a> •
     <a href="#-getting-started">Getting Started</a> •
     <a href="#-usage">Usage</a> •
     <a href="#-roadmap">Roadmap</a>
@@ -50,10 +52,11 @@ Enterprise customer experience operations across **BFSI, Retail, and E-Commerce*
 ## ✨ Key Features
 
 - **🌐 Omnichannel Hinglish & English Triage:** Accurately interprets code-mixed Indian enterprise queries (e.g., *"Mera payment kat gaya hai but order stuck dikha raha hai!"*) alongside formal English financial disputes.
-- **🛡️ Domain-Filtered Enterprise SOP RAG:** Pairs `FAISS` vector search with `all-MiniLM-L6-v2` embeddings and order-domain metadata filtering to strictly separate E-Commerce auto-refund rules from BFSI fraud protocols.
-- **🔄 Automated ERP & Webhook Failure Recovery:** Detects upstream `HTTP 504` gateway timeouts in real time and executes exponential-backoff retries before logging structured P1 Ops incidents—cutting Mean Time to Resolution (MTTR).
+- **🛡️ Enterprise SOP RAG:** Pairs `FAISS` vector search with `all-MiniLM-L6-v2` embeddings to retrieve E-Commerce auto-refund rules, BFSI fraud protocols, and integration retry SOPs.
+- **🔄 Automated ERP & Webhook Failure Recovery:** Detects upstream `HTTP 504` gateway timeouts in real time and executes retries before logging structured P1 Ops incidents—cutting Mean Time to Resolution (MTTR).
 - **⚖️ Financial Threshold Guardrails:** Autonomously executes low-value stuck-payment refunds (`≤ ₹2,000`) for immediate First Contact Resolution (FCR) while blocking high-value BFSI debits (`> ₹2,000`) for mandatory supervisor review.
 - **🚨 SLA-Aware L2 Escalation & RCA Synthesis:** Uses `LangGraph` and `Gemini` to track critical SLA windows (e.g., `4m SLA Critical`) and generate both empathetic customer updates and structured Root Cause Analysis (RCA) notes.
+- **🧪 Automated DeepEval Evaluation Suite:** Benchmarks KapturePulse end-to-end across 9 deterministic & LLM-as-a-judge scenarios (`Faithfulness`, `AnswerRelevancy`, `ContextualPrecision`, `ContextualRecall`, and custom `GEval` policy compliance) using Groq as judge.
 
 ---
 
@@ -63,9 +66,10 @@ Enterprise customer experience operations across **BFSI, Retail, and E-Commerce*
 | :--- | :--- | :--- |
 | **Agent Orchestration** | `LangGraph`, `LangChain` | Stateful multi-node execution graph (`fetch_api` → `resolve`) |
 | **LLM Reasoning** | `Gemini` (`langchain-google-genai`) | Empathy-calibrated customer responses & structured L2 RCA drafting |
-| **Semantic SOP RAG** | `FAISS`, `Sentence-Transformers` | Domain-filtered retrieval over enterprise E-Commerce, BFSI & Ops SOPs |
+| **Semantic SOP RAG** | `FAISS`, `Sentence-Transformers` | Retrieval over enterprise E-Commerce, BFSI & Ops SOPs (`all-MiniLM-L6-v2`) |
 | **Enterprise API & Simulator** | `FastAPI`, `Uvicorn`, `Pydantic` | RESTful order/ledger service with stochastic `HTTP 504` webhook fault injection |
 | **Ops & CX Console** | `Streamlit` | Editorial dual-view dashboard with real-time SLA badges and API telemetry logs |
+| **Evaluation & Guardrails** | `DeepEval`, `Groq` (`qwen/qwen3.8-27b`), `pytest` | Deterministic regression checks & LLM-as-a-judge RAG/policy benchmarking |
 
 ---
 
@@ -78,11 +82,11 @@ flowchart TD
     
     subgraph Node1["Node 1: Resilient API & Webhook Layer"]
         C --> D["FastAPI Enterprise ERP Mock<br/>GET /api/v1/orders/{order_id}"]
-        D -- "HTTP 504 Timeout" --> E["Exponential Backoff Retry<br/>(Up to 3 Attempts)"]
+        D -- "HTTP 504 Timeout" --> E["Retry Loop<br/>(Up to 3 Attempts)"]
         E --> D
     end
 
-    D -- "HTTP 200 Order Payload" --> F["Node 2: Domain-Filtered SOP RAG<br/>(FAISS + all-MiniLM-L6-v2)"]
+    D -- "HTTP 200 Order Payload" --> F["Node 2: Enterprise SOP RAG<br/>(FAISS + all-MiniLM-L6-v2)"]
     
     F --> G{"Financial & Policy<br/>Guardrail Check"}
     G -- "Amount ≤ ₹2,000 &<br/>PAYMENT_STUCK" --> H["Autonomous Execution<br/>POST /api/v1/refund"]
@@ -98,17 +102,68 @@ flowchart TD
 
 ---
 
+## 🧪 Evaluation (DeepEval)
+
+KapturePulse includes a reproducible evaluation harness inside [`evals/`](evals/) covering **9 scenarios**: Hinglish & English E-Commerce stuck payments, transient & persistent `HTTP 504` timeouts, BFSI unauthorized debits, the exact `₹2,000` boundary, and high-value E-Commerce (`₹5,000`) escalations.
+
+- **Agent Under Test:** `gemini:gemini-3.5-flash-lite` *(real `cx_graph` + `FAISS` + FastAPI `TestClient` with isolated order fixtures)*
+- **Judge Model:** `Groq (qwen/qwen3.8-27b)` via custom `DeepEvalBaseLLM` wrapper ([`evals/groq_judge.py`](evals/groq_judge.py))
+
+### Baseline Benchmark Results (Excluding 5 `429 RPD` Errors\*)
+
+| DeepEval Metric | Clean Avg Score | Passed |
+| :--- | :---: | :---: |
+| `FaithfulnessMetric` | **0.938** | 7 / 8 |
+| `AnswerRelevancyMetric` | **0.669** | 6 / 9 |
+| `ContextualPrecisionMetric` | **0.750** | 6 / 8 |
+| `ContextualRecallMetric` | **0.286** | 2 / 7 |
+| `Policy & Guardrail Compliance` (`GEval`) | **0.412** | 2 / 8 |
+| **Deterministic Checks** *(escalation, SOP, retries, refund guardrail)* | — | **4 / 9** |
+
+<sub><i>*5 metric calls hit Groq's free-tier `100 RPD` cap on `qwen/qwen3.8-27b` (`ContextualRecall` on `bfsi_902_english`, `Faithfulness` on `bfsi_902_hinglish`, and `ContextualPrecision` / `ContextualRecall` / `Policy GEval` on `ecom_high_value_5000`); those error rows are excluded from the averages above. Run smaller slices (`--mode core` or `--mode llm`) or pass `--judge-model openai/gpt-oss-20b` to stay under the free-tier limit. Full output: [`evals/results/latest.md`](evals/results/latest.md).</i></sub>
+
+<details>
+<summary><b>🔍 View Key Findings & Bugs Caught by DeepEval</b></summary>
+
+1. **Boundary Policy Contradiction (`boundary_ecom_2000`, `Faithfulness: 0.00`):** Exact `₹2,000` auto-refunded (`<= 2000` in `agent.py`) despite the SOP stating *"under INR 2000"*.
+2. **Gemini 4.x Content-Block Output (`agent.py:44`):** `llm.invoke(prompt).content` returns a list of dicts (`[{'type': 'text', 'text': '...'}]`) instead of plain text, and omits `order_id` from the prompt (causing a `[Order ID]` placeholder on `ORD-904`).
+3. **Unfiltered RAG Misretrievals (`bfsi_902_hinglish`, `erp_down_901`, `erp_down_902`):** Without metadata filtering, Hinglish BFSI disputes and persistent `HTTP 504` timeouts fall back to the E-Commerce auto-refund SOP (`ContextualPrecision: 0.00`, `ContextualRecall: 0.00`).
+4. **Customer-Facing Outage Reply (`AnswerRelevancy: 0.00–0.50`):** The P1 Ops timeout message omits reassurance for the customer's payment or fraud complaint.
+5. **Terse Auto-Refund Template (`Policy GEval: 0.40–0.70`):** Hardcoded auto-refund text omits empathy, the specific policy citation, and `504` retry context.
+
+</details>
+
+### Run the Evaluation Suite
+
+```bash
+# Full DeepEval + Groq evaluation (requires GROQ_API_KEY in .env)
+python3 evals/run_eval.py --mode all
+
+# Alternate Groq judge model or smaller slice to stay under 100 RPD
+python3 evals/run_eval.py --mode all --judge-model qwen/qwen3.8-27b
+python3 evals/run_eval.py --mode core --judge-model openai/gpt-oss-20b
+
+# Fast deterministic + FAISS check only (no API calls required)
+python3 evals/run_eval.py --deterministic-only
+
+# Pytest / DeepEval CLI runner
+deepeval test run evals/test_kapturepulse_deepeval.py
+```
+
+---
+
 ## 🚀 Getting Started
 
 ### Prerequisites
 - **Python 3.11+** (compatible with Python 3.9+)
 - A **Google Gemini API Key** from [Google AI Studio](https://aistudio.google.com/)
+- *(Optional)* A **Groq API Key** from [Groq Console](https://console.groq.com/) to run the DeepEval LLM-as-a-judge suite
 
 ### Installation & Setup
 
 1. **Clone the repository**
    ```bash
-   git clone [https://github.com/raghuvendra34/KapturePulse.git](https://github.com/raghuvendra34/KapturePulse.git)
+   git clone https://github.com/raghuvendra34/KapturePulse.git
    cd KapturePulse
    ```
 
@@ -122,10 +177,14 @@ flowchart TD
    ```bash
    pip install -r requirements.txt
    ```
+   *(To run evaluations, also install `pip install deepeval groq langchain-groq pytest`.)*
 
 4. **Configure environment variables**
    ```bash
-   echo 'GOOGLE_API_KEY="your_actual_gemini_api_key"' > .env
+   cat << 'EOF' > .env
+   GOOGLE_API_KEY="your_actual_gemini_api_key"
+   GROQ_API_KEY="your_optional_groq_api_key"
+   EOF
    ```
 
 ---
@@ -166,9 +225,11 @@ streamlit run app.py
 
 ## 🗺️ Roadmap
 
-- [x] Stateful `LangGraph` triage & resolution pipeline with exponential-backoff API retry logic
-- [x] Domain-filtered `FAISS` vector retrieval over E-Commerce, BFSI, and Integration SOPs
+- [x] Stateful `LangGraph` triage & resolution pipeline with retry logic
+- [x] `FAISS` vector retrieval over E-Commerce, BFSI, and Integration SOPs
 - [x] Editorial dual-pane `Streamlit` UI with real-time SLA and HTTP telemetry
+- [x] Automated `DeepEval` + `Groq` evaluation harness (`evals/`) with baseline scorecard
+- [ ] Fix DeepEval-flagged gaps: strict metadata filtering, `< ₹2,000` boundary check, plain-text Gemini output extraction, and empathetic `504`/auto-refund replies
 - [ ] Live browser voice ingestion (`Whisper` / `Sarvam AI` STT) for omnichannel voice-to-ticket resolution
 - [ ] Model Context Protocol (MCP) server wrapper for plug-and-play enterprise CRM/ERP connectors
 - [ ] Live SLA countdown ticker and webhook replay queue in the Ops Console
