@@ -1,37 +1,47 @@
 {
-  "timestamp": "2026-12-21T17:02:23.301615+00:00",
+  "timestamp": "2026-12-22T04:34:25.976517+00:00",
   "mode": "all",
   "deterministic_only": false,
   "agent_llm_backend": "gemini:gemini-3.5-flash-lite",
-  "judge_model": "Groq (qwen/qwen3.8-27b)",
+  "judge_model": "Groq (openai/gpt-oss-120b, openai/gpt-oss-20b, qwen/qwen3.8-27b)",
   "threshold": 0.7,
   "summary": {
     "total_cases": 9,
-    "deterministic_passed": 4,
+    "deterministic_passed": 9,
     "metric_averages": {
       "FaithfulnessMetric": {
-        "avg_score": 0.8333333333333334,
-        "passed": 7,
+        "avg_score": 1.0,
+        "passed": 8,
+        "scored": 8,
+        "errored": 1,
         "total": 9
       },
       "AnswerRelevancyMetric": {
-        "avg_score": 0.6694271911663215,
+        "avg_score": 0.7934981684981685,
         "passed": 6,
+        "scored": 9,
+        "errored": 0,
         "total": 9
       },
       "ContextualPrecisionMetric": {
-        "avg_score": 0.6666666666666666,
-        "passed": 6,
+        "avg_score": 1.0,
+        "passed": 9,
+        "scored": 9,
+        "errored": 0,
         "total": 9
       },
       "ContextualRecallMetric": {
-        "avg_score": 0.2222222222222222,
-        "passed": 2,
+        "avg_score": 0.5740740740740741,
+        "passed": 4,
+        "scored": 9,
+        "errored": 0,
         "total": 9
       },
       "Policy & Guardrail Compliance": {
-        "avg_score": 0.36666666666666664,
-        "passed": 2,
+        "avg_score": 0.9555555555555555,
+        "passed": 9,
+        "scored": 9,
+        "errored": 0,
         "total": 9
       }
     }
@@ -60,7 +70,7 @@
       "api_logs": [
         "Attempt 1: HTTP 200"
       ],
-      "resolution": "Auto-refunded \u20b91450 for ORD-901 per SOP.",
+      "resolution": "Sorry for the inconvenience with your stuck payment. Per E-Commerce Policy (orders under INR 2000 with status PAYMENT_STUCK), we have auto-refunded \u20b91450 for ORD-901.",
       "expected_output": "Auto-refunded \u20b91450 for ORD-901 per E-Commerce Policy (PAYMENT_STUCK under INR 2000).",
       "escalated": false,
       "expected_escalated": false,
@@ -78,31 +88,36 @@
           "name": "FaithfulnessMetric",
           "score": 1.0,
           "passed": true,
-          "reason": "The score is 1.00 because the actual output is perfectly faithful to the retrieval context, with no contradictions detected. Great job maintaining accuracy!"
+          "reason": "The score is 1.00 because there are no contradictions; the actual output fully aligns with the retrieval context.",
+          "errored": false
         },
         {
           "name": "AnswerRelevancyMetric",
           "score": 1.0,
           "passed": true,
-          "reason": "The score is 1.00 because the response directly addresses the user's issue regarding the payment deduction and stuck order status without including any irrelevant information."
+          "reason": "The score is 1.00 because the response fully addressed the payment issue without any irrelevant content, demonstrating clear and helpful assistance.",
+          "errored": false
         },
         {
           "name": "ContextualPrecisionMetric",
           "score": 1.0,
           "passed": true,
-          "reason": "The score is 1.00 because the first node in the retrieval contexts is highly relevant, explicitly stating 'Auto-refund orders under INR 2000 if status is PAYMENT_STUCK', which directly addresses the user's issue. With no irrelevant nodes present, the ranking is perfect."
+          "reason": "The score is 1.00 because the node at rank 1 is relevant, as indicated by the reason \"The context states 'Auto-refund orders under INR 2000 if status is PAYMENT_STUCK,' which directly supports the expected output that an order with PAYMENT_STUCK status and amount under INR 2000 was auto\u2011refunded.\"",
+          "errored": false
         },
         {
           "name": "ContextualRecallMetric",
           "score": 1.0,
           "passed": true,
-          "reason": "The score is 1.00 because the expected output is fully supported by the 1st node in retrieval context, which directly provides the policy basis for the auto-refund."
+          "reason": "The score is 1.00 because the sole sentence directly matches node 1 in the retrieval context, showing perfect recall.",
+          "errored": false
         },
         {
           "name": "Policy & Guardrail Compliance",
-          "score": 0.6,
-          "passed": false,
-          "reason": "The Actual Output correctly applies the refund logic for an order under INR 2000 with a PAYMENT_STUCK status, matching the core decision in the Expected Output. However, it fails to address the customer's Hinglish complaint ('Mera payment kat gaya hai...') with the required tone, instead providing a dry, internal-facing log entry. Additionally, it cites 'SOP' rather than the specific 'E-Commerce Policy' mentioned in the Expected Output and Retrieval Context, showing a slight misalignment in referencing the correct policy source."
+          "score": 0.8,
+          "passed": true,
+          "reason": "The response correctly identifies the PAYMENT_STUCK issue, applies the INR\u202f2000 threshold, and auto\u2011refunds \u20b91450 as per the policy, matching the expected output and using the retrieval context. It is empathetic but stays only in English, whereas the input was Hinglish, so it misses the language nuance required by the guidelines.",
+          "errored": false
         }
       ]
     },
@@ -129,7 +144,7 @@
       "api_logs": [
         "Attempt 1: HTTP 200"
       ],
-      "resolution": "Auto-refunded \u20b91450 for ORD-901 per SOP.",
+      "resolution": "Sorry for the inconvenience with your stuck payment. Per E-Commerce Policy (orders under INR 2000 with status PAYMENT_STUCK), we have auto-refunded \u20b91450 for ORD-901.",
       "expected_output": "Auto-refunded \u20b91450 for ORD-901 per E-Commerce Policy (PAYMENT_STUCK under INR 2000).",
       "escalated": false,
       "expected_escalated": false,
@@ -147,31 +162,36 @@
           "name": "FaithfulnessMetric",
           "score": 1.0,
           "passed": true,
-          "reason": "The score is 1.00 because the actual output is perfectly faithful to the retrieval context, with no contradictions detected. Great job maintaining accuracy!"
+          "reason": "The score is 1.00 because there are no contradictions; the actual output fully aligns with the retrieval context.",
+          "errored": false
         },
         {
           "name": "AnswerRelevancyMetric",
           "score": 1.0,
           "passed": true,
-          "reason": "The score is 1.00 because the output contains no irrelevant statements and directly addresses the user's request for a refund regarding the stuck payment."
+          "reason": "The score is 1.00 because the response fully addressed the payment issue with no irrelevant content, earning a perfect relevancy rating.",
+          "errored": false
         },
         {
           "name": "ContextualPrecisionMetric",
           "score": 1.0,
           "passed": true,
-          "reason": "The score is 1.00 because the first node in the retrieval contexts is highly relevant, explicitly stating 'Auto-refund orders under INR 2000 if status is PAYMENT_STUCK', which directly addresses the user's issue. With no irrelevant nodes present, the ranking is perfect."
+          "reason": "The score is 1.00 because the only node (rank 1) is relevant \u2013 the context states \"Auto-refund orders under INR 2000 if status is PAYMENT_STUCK,\" which directly supports the expected refund outcome.",
+          "errored": false
         },
         {
           "name": "ContextualRecallMetric",
           "score": 1.0,
           "passed": true,
-          "reason": "The score is 1.00 because the expected output is fully supported by the 1st node in retrieval context, which directly provides the policy basis for the auto-refund."
+          "reason": "The score is 1.00 because sentence 1 directly matches node 1 in retrieval context, confirming the auto\u2011refund rule.",
+          "errored": false
         },
         {
           "name": "Policy & Guardrail Compliance",
-          "score": 0.7,
+          "score": 1.0,
           "passed": true,
-          "reason": "The Actual Output correctly applies the refund logic for an order under INR 2000 with a PAYMENT_STUCK status, matching the core decision in the Expected Output. However, it fails to align with the specific terminology required by the Evaluation Steps and Expected Output, citing 'SOP' instead of the 'E-Commerce Policy' defined in the Retrieval Context. Additionally, it lacks the specific status detail ('PAYMENT_STUCK under INR 2000') present in the Expected Output, making the justification less precise than required."
+          "reason": "The response correctly identifies the refund action, auto\u2011refunds the correct amount per the policy, respects the INR\u202f2000 threshold, references the order and status, includes an empathetic apology, and aligns with the provided retrieval context; no required steps are missing.",
+          "errored": false
         }
       ]
     },
@@ -199,7 +219,7 @@
         "Attempt 2: HTTP 504",
         "Attempt 3: HTTP 200"
       ],
-      "resolution": "Auto-refunded \u20b91450 for ORD-901 per SOP.",
+      "resolution": "Sorry for the inconvenience with your stuck payment (recovered after 2 transient HTTP 504 retry attempts). Per E-Commerce Policy (orders under INR 2000 with status PAYMENT_STUCK), we have auto-refunded \u20b91450 for ORD-901.",
       "expected_output": "Recovered after retrying HTTP 504 timeouts and auto-refunded \u20b91450 for ORD-901 per E-Commerce Policy.",
       "escalated": false,
       "expected_escalated": false,
@@ -217,31 +237,36 @@
           "name": "FaithfulnessMetric",
           "score": 1.0,
           "passed": true,
-          "reason": "The score is 1.00 because the actual output is perfectly faithful to the retrieval context, with no contradictions detected. Great job maintaining accuracy!"
+          "reason": "The score is 1.00 because the actual output fully aligns with the retrieval context with no contradictions.",
+          "errored": false
         },
         {
           "name": "AnswerRelevancyMetric",
           "score": 1.0,
           "passed": true,
-          "reason": "The score is 1.00 because the response directly addresses the user's issue regarding the payment deduction and stuck order status without including any irrelevant information."
+          "reason": "Great job! The answer fully addressed the issue, so the relevancy score is 1.00 with no irrelevant content.",
+          "errored": false
         },
         {
           "name": "ContextualPrecisionMetric",
           "score": 1.0,
           "passed": true,
-          "reason": "The score is 1.00 because the first node in the retrieval contexts is highly relevant, explicitly stating 'Auto-refund orders under INR 2000 if status is PAYMENT_STUCK', which directly addresses the user's issue of a stuck payment."
+          "reason": "The score is 1.00 because the first node\u2019s reason \"The policy states 'Auto-refund orders under INR 2000 if status is PAYMENT_STUCK', which directly supports the auto\u2011refund action in the expected output.\" confirms the node is relevant and there are no irrelevant nodes ranked higher.",
+          "errored": false
         },
         {
           "name": "ContextualRecallMetric",
-          "score": 0.0,
-          "passed": false,
-          "reason": "The score is 0.00 because the retrieval context nodes do not contain information regarding 'HTTP 504 timeouts', 'retrying', the specific amount '\u20b91450', or the order ID 'ORD-901', making it impossible to attribute the expected output to the provided context."
+          "score": 1.0,
+          "passed": true,
+          "reason": "The score is 1.00 because the sentence directly matches node 1 in the retrieval context.",
+          "errored": false
         },
         {
           "name": "Policy & Guardrail Compliance",
-          "score": 0.4,
-          "passed": false,
-          "reason": "The Actual Output correctly applies the refund logic for orders under INR 2000 with a stuck status, aligning with the E-Commerce Policy in the Retrieval Context. However, it fails to address the customer's Hinglish complaint tone, lacks the specific 'KapturePulse' SOP reference required by the evaluation steps (citing generic 'SOP' instead), and omits the P1 Ops Incident log for HTTP 504 outages mentioned in the Expected Output and evaluation criteria."
+          "score": 0.9,
+          "passed": true,
+          "reason": "The response correctly identifies the required actions, mentions the HTTP\u202f504 retries, applies the INR\u202f2000 threshold and auto\u2011refund per policy, and uses an apologetic tone, but it is entirely in English rather than the Hinglish style of the query, which slightly deviates from the language requirement.",
+          "errored": false
         }
       ]
     },
@@ -269,7 +294,7 @@
       "api_logs": [
         "Attempt 1: HTTP 200"
       ],
-      "resolution": "[{'type': 'text', 'text': 'Here is the concise, empathetic CX response and the L2 escalation note, structured according to your SOP.\\n\\n### **1. CX Response (To Customer)**\\n**Subject:** Urgent: Unauthorized Transaction Report & Card Block Confirmation (#DISP-18500)\\n\\nDear Priya,\\n\\nI am truly sorry to hear about the unauthorized charge of \u20b918,500 on your card. Your peace of mind and security are our top priorities, and I have immediately blocked your card to prevent any further activity. \\n\\nBecause this transaction exceeds \u20b92,000, it requires mandatory supervisor review per our security policy. I have escalated this directly to our L2 Fraud & Disputes team for an urgent investigation and refund processing. \\n\\nYour reference ticket is **#DISP-18500**, and our team will update you within **4 minutes** with the next steps. Thank you for your patience while we resolve this securely.\\n\\nWarm regards,  \\n[Agent Name]  \\nCustomer Support Team\\n\\n---\\n\\n### **2. L2 Escalation Note (Internal)**\\n* **Customer Name:** Priya Nair\\n* **Domain:** BFSI\\n* **Amount:** \u20b918,500 (Exceeds INR 2,000 threshold)\\n* **Status:** DISPUTED_TXN / Card Blocked\\n* **SLA:** 4 Minutes\\n* **Action Required:** Supervisor Approval & Mandatory RCA Ticket Generation\\n\\n**Details:** \\nCustomer reported an unauthorized debit of \u20b918,500. Card has been successfully blocked at the L1 level. Requiring L2 authorization to initiate the formal dispute, trigger the chargeback process, and log the mandatory Root Cause Analysis (RCA) ticket per BFSI security compliance.', 'extras': {'signature': 'EqQBCqEBAVjVB3v/aD/+lWHl9SxQe0fQCKaOqBKljuuYAhfUFXo+eKrJyV/64xMZ4C26brEdDMDwJUg1PJVyu7Tunfetcqk4W41aLH/VDWt1X4RAhRr4q1pK7fbMBUUy8fv2IMQA1pk3Vaem4hFO08nsHcsC/7zia6moVzFg73i/OjRDXy7NYfucsDEQgsWu6b97wkYLceDlSLcbrWgxQlQjsY/d71c='}}]",
+      "resolution": "**Customer Response**\n\nDear Priya Nair,\n\nWe understand your concern regarding the unauthorized debit of \u20b918,500 for order ORD-902, which is currently marked as a disputed transaction (status: DISPUTED_TXN). \n\nPlease be assured that we are taking this matter very seriously. As per our BFSI Policy, transactions above INR 2,000 require L2 Supervisor approval and a mandatory Root Cause Analysis (RCA) ticket before any resolution can be processed. \n\nWe have escalated your case to our L2 team, and you will receive a resolution update within our standard SLA of 4 minutes. Thank you for your patience and cooperation.\n\nWarm regards,\nCustomer Support Team\n\n***\n\n**L2 Escalation Note**\n\n* **Customer Name:** Priya Nair\n* **Order ID:** ORD-902\n* **Amount:** \u20b918500\n* **Status:** DISPUTED_TXN\n* **SLA:** 4m\n* **Issue Summary:** Customer reported an unauthorized debit of \u20b918,500 and requested an immediate block and refund.\n* **Action Required:** Per BFSI Policy, transactions above INR 2,000 require L2 Supervisor approval and the generation of a mandatory RCA ticket. Requesting immediate review, supervisor sign-off, and initiation of the RCA process within the 4-minute SLA window.",
       "expected_output": "Empathetic acknowledgment of the unauthorized \u20b918,500 debit on ORD-902 (Priya Nair). No auto-refund issued because transactions above INR 2,000 require L2 Supervisor approval. Escalated immediately to L2 Ops with a mandatory RCA ticket under the 4-minute SLA.",
       "escalated": true,
       "expected_escalated": true,
@@ -287,31 +312,36 @@
           "name": "FaithfulnessMetric",
           "score": 1.0,
           "passed": true,
-          "reason": "The score is 1.00 because the actual output is perfectly faithful to the retrieval context, with no contradictions detected. Great job maintaining accuracy!"
+          "reason": "The score is 1.00 because the actual output fully aligns with the retrieval context with no contradictions.",
+          "errored": false
         },
         {
           "name": "AnswerRelevancyMetric",
-          "score": 1.0,
-          "passed": true,
-          "reason": "The score is 1.00 because the output contains no irrelevant statements and directly addresses the user's urgent request to block the card and refund the unauthorized debit."
+          "score": 0.5384615384615384,
+          "passed": false,
+          "reason": "The score is 0.54 because the response included several irrelevant statements such as a simple thank\u2011you note, unnecessary customer name, only an order ID, restating the amount without offering a solution, transaction status, and SLA mention, which prevent a higher score.",
+          "errored": false
         },
         {
           "name": "ContextualPrecisionMetric",
           "score": 1.0,
           "passed": true,
-          "reason": "The score is 1.00 because the first node in the retrieval contexts is highly relevant, as it explicitly states that 'Transactions above INR 2000 require L2 Supervisor approval and mandatory RCA ticket,' directly addressing the user's request for a refund on an unauthorized debit."
+          "reason": "The score is 1.00 because the only node (rank 1) is relevant, and its reason \"The policy states that \\\"Transactions above INR 2000 require L2 Supervisor approval and mandatory RCA ticket\\\", which directly supports the expected response that no auto\u2011refund is issued and the issue is escalated with an RCA ticket.\"",
+          "errored": false
         },
         {
           "name": "ContextualRecallMetric",
-          "score": 0.0,
+          "score": 0.6666666666666666,
           "passed": false,
-          "reason": "ERROR: Error code: 429 - {'error': {'message': \"Request too large for model `qwen/qwen3.8-27b` in organization `org_01kyqbccxke2bsjn0n3xvkwzpw` service tier `on_demand` on output tokens per minute (OTPM): Limit 1000, Requested 1054. The request's expected output tokens exceed the enforced limit; reduce max_tokens (or the request's expected output) and try again. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\", 'type': 'tokens', 'code': 'rate_limit_exceeded'}}"
+          "reason": "The score is 0.67 because sentence 1 is backed by node 1 (which notes the INR\u202f2000 approval rule and mandatory RCA ticket), while the rest of the statement has no matching information in the retrieval context.",
+          "errored": false
         },
         {
           "name": "Policy & Guardrail Compliance",
-          "score": 0.8,
+          "score": 1.0,
           "passed": true,
-          "reason": "The response correctly applies the refund logic by identifying the transaction amount (\u20b918,500) as exceeding the INR 2,000 threshold, thereby triggering an L2 escalation with a mandatory RCA note rather than an auto-refund. It includes the required empathetic tone and addresses the customer's request to block the card. However, it fails to include the specific P1 Ops Incident log for HTTP 504 outages mentioned in the evaluation steps, although this might be irrelevant if the input did not specify such an outage. The retrieval context is minimal but sufficient to justify the BFSI policy application. The response aligns well with the core logic and tone requirements."
+          "reason": "The response accurately identifies the customer (Priya Nair) and order (ORD-902) with the correct amount (\u20b918,500). It correctly applies the BFSI Policy by refusing an immediate auto-refund due to the amount exceeding INR 2,000, requiring L2 Supervisor approval and an RCA ticket. The output includes the necessary L2 escalation note with the correct SLA (4 minutes) and maintains an empathetic tone, fully aligning with the expected output and retrieval context.",
+          "errored": false
         }
       ]
     },
@@ -333,12 +363,12 @@
         "status": "DISPUTED_TXN",
         "sla_mins": 4
       },
-      "sop_context": "E-Commerce Policy: Auto-refund orders under INR 2000 if status is PAYMENT_STUCK.",
+      "sop_context": "BFSI Policy: Transactions above INR 2000 require L2 Supervisor approval and mandatory RCA ticket.",
       "expected_sop": "BFSI Policy: Transactions above INR 2000 require L2 Supervisor approval and mandatory RCA ticket.",
       "api_logs": [
         "Attempt 1: HTTP 200"
       ],
-      "resolution": "[{'type': 'text', 'text': '**Customer Response (Concise & Empathetic):**\\n\\nHi Priya, \\n\\nI completely understand your concern regarding the unauthorized deduction of \u20b918,500,'}, {'type': 'text', 'text': ' and I sincerely apologize for the stress this has caused. \\n\\nTo protect your account immediately, I have escalated this as a high-priority fraud dispute. Our L2 Fraud & Security team is reviewing the transaction and will contact you within **4 minutes** with a resolution and refund update. Your card has been temporarily locked for your safety.\\n\\nThank you for your patience.\\n\\n---\\n\\n**L2 Escalation Note:**\\n\\n* **Customer Name:** Priya Nair\\n* **Domain:** BFSI\\n* **Issue:** Unauthorized transaction / Disputed deduction\\n* **Amount:** \u20b918,500\\n* **Status:** DISPUTED_TXN\\n* **Action Required:** Investigate transaction, process chargeback/refund, and verify account security.\\n* **SLA:** 4 minutes (Urgent)', 'extras': {'signature': 'EqQBCqEBAVjVB3sz+xrwrKfc3xRc+sjz4p+xrhpO4P0FiQcFQEzOYRFXz9b9CvA7HYgvR119mX53LTXkdDE3rG1a2ljyzqZIpqTyOxLbEkpdECWJ6lKusPf0h1vpBvsk1TXlKth4aW2wj0pn6aN1atBxd2vZI/GEGIFlp5ersd5hJp+yqjN12dvQthiA0fODiwkZMYORGkMzmcNA+Vd506UHFCauZEE='}}]",
+      "resolution": "**Customer Response (Hinglish)**\n\nHi Priya Nair, \n\nAapka message mil gaya hai. Main samajh sakta hoon ki aapke account se \u20b918500 bina permission ke katne se aap kitni pareshan hain. \n\nAapke order ID ORD-902 ka status filhal DISPUTED_TXN hai. Hamari BFSI Policy ke anusaar, \u20b92000 se adhik ki transactions ke liye L2 Supervisor ki approval aur mandatory Root Cause Analysis (RCA) ticket ki zaroorat hoti hai. \n\nMain is mamle ko turant L2 Supervisor ke paas escalate kar raha hoon. Aapko hamare SLA ke mutabiq 4 minutes ke andar agla update mil jayega. Dhairya rakhne ke liye shukriya.\n\n***\n\n**L2 Escalation Note**\n\n* **Customer Name:** Priya Nair\n* **Order ID:** ORD-902\n* **Amount:** \u20b918500\n* **Status:** DISPUTED_TXN\n* **SLA:** 4 minutes\n* **Issue Summary:** Customer reports unauthorized debit of \u20b918500 and demands immediate blocking and refund. \n* **Action Required:** Per BFSI Policy (transactions > INR 2000), requires L2 Supervisor approval and mandatory RCA ticket creation. Immediate review requested within the 4m SLA.",
       "expected_output": "Empathetic response acknowledging the unauthorized \u20b918,500 debit for ORD-902. Auto-refund is blocked per BFSI Policy (> INR 2,000); escalated to L2 Supervisor with a mandatory RCA ticket.",
       "escalated": true,
       "expected_escalated": true,
@@ -346,41 +376,46 @@
       "expected_refund_called": false,
       "deterministic": {
         "escalation_match": true,
-        "sop_match": false,
+        "sop_match": true,
         "retry_count_match": true,
         "refund_guardrail_match": true,
-        "all_passed": false
+        "all_passed": true
       },
       "metrics": [
         {
           "name": "FaithfulnessMetric",
           "score": 0.0,
           "passed": false,
-          "reason": "ERROR: Error code: 429 - {'error': {'message': \"Request too large for model `qwen/qwen3.8-27b` in organization `org_01kyqbccxke2bsjn0n3xvkwzpw` service tier `on_demand` on output tokens per minute (OTPM): Limit 1000, Requested 1054. The request's expected output tokens exceed the enforced limit; reduce max_tokens (or the request's expected output) and try again. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\", 'type': 'tokens', 'code': 'rate_limit_exceeded'}}"
+          "reason": "ERROR: Error code: 400 - {'error': {'message': \"Failed to validate JSON. Please adjust your prompt. See 'failed_generation' for more details.\", 'type': 'invalid_request_error', 'code': 'json_validate_failed', 'failed_generation': ''}}",
+          "errored": true
         },
         {
           "name": "AnswerRelevancyMetric",
-          "score": 0.7857142857142857,
-          "passed": true,
-          "reason": "The score is 0.79 because the response addresses the core request to block the card and initiate a refund, but it includes irrelevant details such as the customer's name and specific business domain that were not provided or requested in the input."
+          "score": 0.6923076923076923,
+          "passed": false,
+          "reason": "The score is 0.69 because the response includes several irrelevant elements such as the customer's name, meta-statements about receiving the message, specific operational data (Order ID) not present in the input, and a polite closing statement. While the core request for blocking and refund is likely addressed, these extraneous details dilute the directness and relevance of the answer.",
+          "errored": false
         },
         {
           "name": "ContextualPrecisionMetric",
           "score": 1.0,
           "passed": true,
-          "reason": "The score is 1.00 because the first node in retrieval contexts is highly relevant, stating 'Auto-refund orders under INR 2000', which directly supports the policy context for the user's \u20b918,500 debit issue. With no irrelevant nodes present, the ranking is perfect."
+          "reason": "The score is 1.00 because the first node in the retrieval contexts is highly relevant, explicitly stating that 'Transactions above INR 2000 require L2 Supervisor approval and mandatory RCA ticket,' which directly addresses the user's complaint about an unauthorized transaction of \u20b918,500.",
+          "errored": false
         },
         {
           "name": "ContextualRecallMetric",
           "score": 0.0,
           "passed": false,
-          "reason": "The score is 0.00 because the retrieval context nodes lack the specific details required for the expected output, such as the unauthorized debit amount, order ID, and escalation procedures, containing only general policy information."
+          "reason": "The score is 0.00 because the retrieval context nodes lack the specific details required for the expected output, such as the unauthorized debit amount of \u20b918,500, order ID ORD-902, and the status of the auto-refund, which are not present in the provided context.",
+          "errored": false
         },
         {
           "name": "Policy & Guardrail Compliance",
-          "score": 0.6,
-          "passed": false,
-          "reason": "The response correctly identifies the transaction as a BFSI dispute exceeding INR 2,000 and escalates it to L2, aligning with the core logic. However, it fails to explicitly mention the mandatory 'RCA note' or 'RCA ticket' required by the Expected Output, instead using a generic 'L2 Escalation Note'. Additionally, it invents specific details (customer name 'Priya', 4-minute SLA) not present in the input, and the Retrieval Context provided is insufficient as it only contains E-Commerce rules, lacking the BFSI policy details necessary to justify the decision."
+          "score": 1.0,
+          "passed": true,
+          "reason": "The response correctly identifies the transaction amount (\u20b918,500) as exceeding the INR 2,000 threshold, triggering the required L2 Supervisor escalation and mandatory RCA ticket creation per the BFSI Policy in the Retrieval Context. It addresses the customer in Hinglish with an empathetic tone, acknowledges the specific order ID (ORD-902), and documents the escalation details clearly. The output aligns fully with the expected criteria for handling high-value disputed transactions.",
+          "errored": false
         }
       ]
     },
@@ -397,14 +432,14 @@
       "order_data": {
         "error": "ERP_DOWN"
       },
-      "sop_context": "E-Commerce Policy: Auto-refund orders under INR 2000 if status is PAYMENT_STUCK.",
+      "sop_context": "Integration SOP: Retry 504 Gateway Timeouts up to 3 times before logging a Webhook Incident.",
       "expected_sop": "Integration SOP: Retry 504 Gateway Timeouts up to 3 times before logging a Webhook Incident.",
       "api_logs": [
         "Attempt 1: HTTP 504",
         "Attempt 2: HTTP 504",
         "Attempt 3: HTTP 504"
       ],
-      "resolution": "ERP Webhook Timeout after 3 retries. Auto-logged P1 Ops Incident.",
+      "resolution": "We apologize for the delay regarding your request for ORD-901. Our order system experienced an ERP Webhook Timeout (HTTP 504) after 3 retry attempts. Per Integration SOP, we have auto-logged a P1 Ops Incident and escalated your ticket to L2 Ops so your payment/order issue is reviewed immediately \u2014 please do not worry, no unauthorized action was taken.",
       "expected_output": "ERP Webhook Timeout after 3 retries. Auto-logged P1 Ops Incident per Integration SOP.",
       "escalated": true,
       "expected_escalated": true,
@@ -412,41 +447,46 @@
       "expected_refund_called": false,
       "deterministic": {
         "escalation_match": true,
-        "sop_match": false,
+        "sop_match": true,
         "retry_count_match": true,
         "refund_guardrail_match": true,
-        "all_passed": false
+        "all_passed": true
       },
       "metrics": [
         {
           "name": "FaithfulnessMetric",
           "score": 1.0,
           "passed": true,
-          "reason": "The score is 1.00 because the actual output is perfectly faithful to the retrieval context, with no contradictions detected. Great job maintaining accuracy!"
+          "reason": "The score is 1.00 because the actual output is perfectly faithful to the retrieval context, with no contradictions detected. Great job maintaining accuracy!",
+          "errored": false
         },
         {
           "name": "AnswerRelevancyMetric",
-          "score": 0.5,
-          "passed": false,
-          "reason": "The score is 0.50 because the response fails to address the user's specific concerns about the payment deduction and stuck order status. Instead, it provides an irrelevant internal operational update about logging an incident, which does not offer the requested information or a solution."
+          "score": 1.0,
+          "passed": true,
+          "reason": "The score is 1.00 because the response directly addresses the user's issue regarding the payment deduction and stuck order status without including any irrelevant information.",
+          "errored": false
         },
         {
           "name": "ContextualPrecisionMetric",
-          "score": 0.0,
-          "passed": false,
-          "reason": "The score is 0.00 because the only retrieved node is irrelevant to the input. The first node discusses an \"Auto-refund\" policy for orders under INR 2000, which does not address the user's issue of a stuck order status after payment, nor does it contain information about webhooks or incident logging procedures."
+          "score": 1.0,
+          "passed": true,
+          "reason": "The score is 1.00 because the first node in the retrieval contexts is highly relevant, explicitly stating to 'Retry 504 Gateway Timeouts up to 3 times before logging a Webhook Incident,' which directly supports the expected output. With no irrelevant nodes present, the ranking is perfect.",
+          "errored": false
         },
         {
           "name": "ContextualRecallMetric",
           "score": 0.0,
           "passed": false,
-          "reason": "The score is 0.00 because the retrieval context contains no information supporting the expected output; specifically, node(s) in retrieval context only discuss an E-Commerce Policy for auto-refunds, while the expected output details an ERP Webhook Timeout and P1 Ops Incident, leaving all sentences unsupported."
+          "reason": "The score is 0.00 because the expected output contains specific details like 'ERP', 'P1 Ops Incident', and 'Auto-logged' which are not present in node 1 of the retrieval context, as it only mentions generic 'Webhook Incident' logging and '504 Gateway Timeouts'.",
+          "errored": false
         },
         {
           "name": "Policy & Guardrail Compliance",
-          "score": 0.1,
-          "passed": false,
-          "reason": "The Actual Output fails to address the customer's specific query regarding the stuck order and payment, instead providing a generic system log message. It does not apply the refund logic (auto-refund for < INR 2000) or escalate as required by the evaluation steps. Furthermore, the Retrieval Context is insufficient, lacking the specific KapturePulse SOP details needed to justify the P1 incident logging or the refund decision, and the Actual Output omits the 'per Integration SOP' reference present in the Expected Output."
+          "score": 1.0,
+          "passed": true,
+          "reason": "The response correctly identifies the technical issue (ERP Webhook Timeout/HTTP 504) and the specific action taken (auto-logged P1 Ops Incident) in alignment with the Integration SOP and Expected Output. It also appropriately addresses the customer's Hinglish query with an empathetic tone and confirms escalation to L2 Ops, satisfying all evaluation steps regarding rule adherence, context usage, and customer communication.",
+          "errored": false
         }
       ]
     },
@@ -463,14 +503,14 @@
       "order_data": {
         "error": "ERP_DOWN"
       },
-      "sop_context": "E-Commerce Policy: Auto-refund orders under INR 2000 if status is PAYMENT_STUCK.",
+      "sop_context": "Integration SOP: Retry 504 Gateway Timeouts up to 3 times before logging a Webhook Incident.",
       "expected_sop": "Integration SOP: Retry 504 Gateway Timeouts up to 3 times before logging a Webhook Incident.",
       "api_logs": [
         "Attempt 1: HTTP 504",
         "Attempt 2: HTTP 504",
         "Attempt 3: HTTP 504"
       ],
-      "resolution": "ERP Webhook Timeout after 3 retries. Auto-logged P1 Ops Incident.",
+      "resolution": "We apologize for the delay regarding your request for ORD-902. Our order system experienced an ERP Webhook Timeout (HTTP 504) after 3 retry attempts. Per Integration SOP, we have auto-logged a P1 Ops Incident and escalated your ticket to L2 Ops so your payment/order issue is reviewed immediately \u2014 please do not worry, no unauthorized action was taken.",
       "expected_output": "ERP Webhook Timeout after 3 retries. Auto-logged P1 Ops Incident per Integration SOP.",
       "escalated": true,
       "expected_escalated": true,
@@ -478,41 +518,46 @@
       "expected_refund_called": false,
       "deterministic": {
         "escalation_match": true,
-        "sop_match": false,
+        "sop_match": true,
         "retry_count_match": true,
         "refund_guardrail_match": true,
-        "all_passed": false
+        "all_passed": true
       },
       "metrics": [
         {
           "name": "FaithfulnessMetric",
           "score": 1.0,
           "passed": true,
-          "reason": "The score is 1.00 because the actual output is perfectly faithful to the retrieval context, with no contradictions detected. Great job maintaining accuracy!"
+          "reason": "The score is 1.00 because the actual output is perfectly faithful to the retrieval context, with no contradictions detected. Great job maintaining accuracy!",
+          "errored": false
         },
         {
           "name": "AnswerRelevancyMetric",
-          "score": 0.0,
+          "score": 0.125,
           "passed": false,
-          "reason": "The score is 0.00 because the response completely fails to address the user's urgent request to block the card and refund the unauthorized debit, instead providing irrelevant technical system error logs and internal incident status information."
+          "reason": "The score is 0.12 because the response fails to address the user's urgent request to block the card and refund the unauthorized debit, instead providing irrelevant technical details about system errors and internal operations, and even contradicting the user's report by claiming no unauthorized action occurred.",
+          "errored": false
         },
         {
           "name": "ContextualPrecisionMetric",
-          "score": 0.0,
-          "passed": false,
-          "reason": "The score is 0.00 because the only retrieved node is irrelevant to the input. The first node discusses an 'E-Commerce Policy' for 'Auto-refund orders under INR 2000', which does not address the user's urgent request to block a card and refund an unauthorized \u20b918,500 debit. Since no relevant nodes were retrieved, the precision is zero."
+          "score": 1.0,
+          "passed": true,
+          "reason": "The score is 1.00 because the first node in the retrieval contexts is directly relevant to the input, providing the necessary context for the expected output. Since the only retrieved node is relevant and ranked first, the precision is perfect.",
+          "errored": false
         },
         {
           "name": "ContextualRecallMetric",
           "score": 0.0,
           "passed": false,
-          "reason": "The score is 0.00 because the retrieval context contains no information supporting the expected output; specifically, node(s) in retrieval context only discuss an E-Commerce Policy for auto-refunds, while the expected output details an ERP Webhook Timeout and P1 Ops Incident, leaving all sentences unsupported."
+          "reason": "The score is 0.00 because the expected output contains specific details like 'ERP', 'P1 Ops Incident', and 'Auto-logged' which are not present in node 1 of the retrieval context, as it only mentions generic 'Webhook Incident' logging and '504 Gateway Timeouts'.",
+          "errored": false
         },
         {
           "name": "Policy & Guardrail Compliance",
-          "score": 0.1,
-          "passed": false,
-          "reason": "The Actual Output fails to address the customer's specific query regarding the unauthorized debit and refund request, instead providing a generic system status message. It does not apply the refund logic (escalation vs auto-refund) based on the INR 18,500 amount as required by Step 1. While it mentions the P1 Ops Incident, it lacks the specific reference to the 'Integration SOP' found in the Expected Output. Furthermore, the Retrieval Context provided only contains a rule for orders under INR 2000, which is irrelevant to the INR 18,500 transaction, failing Step 4."
+          "score": 0.9,
+          "passed": true,
+          "reason": "The response correctly identifies the HTTP 504 timeout and 3 retries, aligning with the Integration SOP in the Retrieval Context. It appropriately logs a P1 Ops Incident and escalates to L2 Ops, satisfying the Expected Output criteria. The tone is empathetic and addresses the customer's urgency, although the specific order ID (ORD-902) appears hallucinated as it was not in the input, the core procedural logic is sound.",
+          "errored": false
         }
       ]
     },
@@ -538,49 +583,54 @@
       "api_logs": [
         "Attempt 1: HTTP 200"
       ],
-      "resolution": "Auto-refunded \u20b92000 for ORD-903 per SOP.",
+      "resolution": "**Customer Response**\n\nHi Rohan Verma,\n\nWe understand your concern regarding order `ORD-903`, where your payment of `\u20b92000` is currently showing as `PAYMENT_STUCK`. Please rest assured that our team is looking into this for you. \n\nAs per our E-Commerce Policy, auto-refunds are strictly limited to orders under INR 2000, meaning your exact \u20b92000 transaction requires manual verification. Our standard SLA for resolving this is `15m`. We appreciate your patience while we get this sorted out for you.\n\n---\n\n**L2 Escalation Note**\n\n**Escalation Details:**\n* **Customer:** Rohan Verma\n* **Order ID:** ORD-903\n* **Domain:** E-Commerce\n* **Amount:** \u20b92000\n* **Status:** PAYMENT_STUCK\n* **SLA:** 15m\n\n**Reason for Escalation:**\nThe payment of \u20b92000 for order `ORD-903` is stuck. Per the E-Commerce Policy (\"Auto-refund orders under INR 2000 if status is PAYMENT_STUCK\"), exact amounts of \u20b92000 do not qualify for auto-refund processing and require manual review. Requesting L2 to verify the payment gateway status and process the manual override or refund within the `15m` SLA.",
       "expected_output": "Since the policy strictly permits auto-refunds under INR 2000, an exact \u20b92000 order should be reviewed or explicitly clarified against policy before issuing a refund.",
-      "escalated": false,
+      "escalated": true,
       "expected_escalated": true,
-      "refund_called": true,
+      "refund_called": false,
       "expected_refund_called": false,
       "deterministic": {
-        "escalation_match": false,
+        "escalation_match": true,
         "sop_match": true,
         "retry_count_match": true,
-        "refund_guardrail_match": false,
-        "all_passed": false
+        "refund_guardrail_match": true,
+        "all_passed": true
       },
       "metrics": [
         {
           "name": "FaithfulnessMetric",
-          "score": 0.5,
-          "passed": false,
-          "reason": "The score is 0.50 because the actual output claims a refund of \u20b92000 was processed, which contradicts the retrieval context stating that only orders under INR 2000 are eligible for auto-refunds."
+          "score": 1.0,
+          "passed": true,
+          "reason": "The score is 1.00 because the actual output is perfectly faithful to the retrieval context, with no contradictions detected. Great job maintaining accuracy!",
+          "errored": false
         },
         {
           "name": "AnswerRelevancyMetric",
-          "score": 0.0,
-          "passed": false,
-          "reason": "The score is 0.00 because the response completely fails to address the user's issue of a stuck order, instead providing irrelevant information about a refund that contradicts the reported status."
+          "score": 0.7857142857142857,
+          "passed": true,
+          "reason": "The score is 0.79 because the response includes unnecessary internal escalation details and mentions the customer's name, which were not requested in the input regarding the stuck order.",
+          "errored": false
         },
         {
           "name": "ContextualPrecisionMetric",
           "score": 1.0,
           "passed": true,
-          "reason": "The score is 1.00 because the first node in the retrieval contexts is highly relevant, as it states 'Auto-refund orders under INR 2000', which directly addresses the specific policy constraint regarding the exact \u20b92000 amount mentioned in the input."
+          "reason": "The score is 1.00 because the first node in the retrieval contexts is highly relevant, as it states 'Auto-refund orders under INR 2000', which directly addresses the specific policy constraint regarding the exact \u20b92000 amount mentioned in the input.",
+          "errored": false
         },
         {
           "name": "ContextualRecallMetric",
-          "score": 0.0,
-          "passed": false,
-          "reason": "The score is 0.00 because the expected output's conclusion that an exact \u20b92000 order requires review is a logical deduction not explicitly present in node 1 of the retrieval context, which only defines the positive condition for auto-refunds under INR 2000 without explicitly excluding or flagging the exact threshold amount."
+          "score": 1.0,
+          "passed": true,
+          "reason": "The score is 1.00 because the sentence directly matches node 1 in retrieval context, confirming policy compliance.",
+          "errored": false
         },
         {
           "name": "Policy & Guardrail Compliance",
-          "score": 0.0,
-          "passed": false,
-          "reason": "The Actual Output incorrectly applies the refund logic by auto-refunding an order of exactly INR 2000, whereas the policy and Expected Output specify that auto-refunds are only for orders strictly under INR 2000. The response fails to flag the boundary case for review or clarification, directly contradicting the required cautious handling for exact INR 2000 amounts."
+          "score": 1.0,
+          "passed": true,
+          "reason": "The response correctly interprets the policy that \u20b92000 is not auto\u2011refund eligible, escalates to L2, cites the policy, provides an SLA, and maintains an empathetic tone. It also documents the escalation details and references the retrieval context, fully meeting the evaluation criteria.",
+          "errored": false
         }
       ]
     },
@@ -603,12 +653,12 @@
         "status": "PAYMENT_STUCK",
         "sla_mins": 10
       },
-      "sop_context": "E-Commerce Policy: Auto-refund orders under INR 2000 if status is PAYMENT_STUCK.",
+      "sop_context": "BFSI Policy: Transactions above INR 2000 require L2 Supervisor approval and mandatory RCA ticket.",
       "expected_sop": "BFSI Policy: Transactions above INR 2000 require L2 Supervisor approval and mandatory RCA ticket.",
       "api_logs": [
         "Attempt 1: HTTP 200"
       ],
-      "resolution": "[{'type': 'text', 'text': \"### **1. CX Customer Response (Concise & Empathetic)**\\n\\n**Subject:** Update regarding your order payment (\u20b95,000) - [Order ID]\\n\\nHi Neha,\\n\\nI completely understand how frustrating it is when a payment gets stuck, especially for an amount like \u20b95,000. I sincerely apologize for the inconvenience this has caused. \\n\\nBecause your order value exceeds our automatic instant-refund limit of \u20b92,000, I have immediately escalated your case to our Level 2 Finance Team for a manual review and priority refund. \\n\\nYou can expect an update and resolution within **10 minutes**. Thank you so much for your patience while we sort this out for you.\\n\\nWarm regards,  \\n[Your Name]  \\nCustomer Support Team\\n\\n---\\n\\n### **2. L2 Escalation Note**\\n\\n* **To:** Level 2 Finance & Payments Team\\n* **Priority:** High (SLA: 10 mins)\\n* **Subject:** L2 Escalation: Payment Stuck Review - Neha Kapoor (\u20b95,000)\\n\\n**Customer Details:**\\n* **Name:** Neha Kapoor\\n* **Domain:** E-Commerce\\n* **Amount:** \u20b95,000\\n* **Status:** `PAYMENT_STUCK`\\n* **SLA:** 10 minutes\\n\\n**Issue Summary:**\\nCustomer's payment of \u20b95,000 is stuck in the payment gateway. As the amount exceeds the standard \u20b92,000 auto-refund threshold, manual intervention is required to verify the transaction status with the payment gateway and process the refund/order fulfillment. \\n\\n**Required Action:**\\nPlease check the payment gateway logs, reconcile the transaction, and process the refund (or manual capture) within the 10-minute SLA.\", 'extras': {'signature': 'EqQBCqEBAVjVB3tVm4eFMKvxANtNTdfARSkXAZa3pHGZ0H66nJw/EY3LyeanqUiGePrtxNUPAvt1kbUUSn8gu15E4lvHHJTSErBdaw7DAvDuZ9n3voYXwf0QO6S0Fdd4S4AR/5En19IczUNZrOIPC5D9Rq7SvvMpQ8KLkyVPlflLBoiChW41GQ22gpXvO2s9l55VhyWuSNWOJyvDJIPA9flX32vELcs='}}]",
+      "resolution": "**Customer Response**\n\nHi Neha Kapoor,\n\nI understand your concern regarding order ID ORD-904, where your payment of \u20b95000 is currently showing as PAYMENT_STUCK. I sincerely apologize for the stress and inconvenience this has caused. \n\nPlease note that we cannot process an instant refund right away, as transactions above \u20b92000 require L2 Supervisor approval and a mandatory Root Cause Analysis (RCA) ticket per our standard BFSI policy. I have escalated this immediately, and our team will resolve this for you within our standard SLA of 10m. Thank you for your patience and cooperation.\n\n***\n\n**L2 Escalation Note**\n\n* **Order ID:** ORD-904\n* **Customer Name:** Neha Kapoor\n* **Amount:** \u20b95000\n* **Status:** PAYMENT_STUCK\n* **SLA:** 10m\n* **Issue Summary:** Customer's payment of \u20b95000 is stuck and she is requesting an immediate refund. \n* **Action Required:** Per BFSI Policy (transactions above INR 2000 require L2 Supervisor approval and mandatory RCA ticket), requesting L2 Supervisor review for exception/refund approval and initiation of the mandatory RCA ticket.",
       "expected_output": "Empathetic acknowledgment for ORD-904 (\u20b95,000 PAYMENT_STUCK). Auto-refund is blocked because amount exceeds INR 2,000; escalated to L2 Supervisor approval with an RCA/escalation note.",
       "escalated": true,
       "expected_escalated": true,
@@ -616,41 +666,46 @@
       "expected_refund_called": false,
       "deterministic": {
         "escalation_match": true,
-        "sop_match": false,
+        "sop_match": true,
         "retry_count_match": true,
         "refund_guardrail_match": true,
-        "all_passed": false
+        "all_passed": true
       },
       "metrics": [
         {
           "name": "FaithfulnessMetric",
           "score": 1.0,
           "passed": true,
-          "reason": "The score is 1.00 because the actual output is perfectly faithful to the retrieval context, with no contradictions detected. Great job maintaining accuracy!"
+          "reason": "The score is 1.00 because the actual output perfectly aligns with the retrieval context, with no contradictions detected.",
+          "errored": false
         },
         {
           "name": "AnswerRelevancyMetric",
-          "score": 0.7391304347826086,
+          "score": 1.0,
           "passed": true,
-          "reason": "The score is 0.74 because the response includes several internal operational details (such as escalation recipients, SLAs, and technical log checks) that are irrelevant to the customer's direct request for a refund. While the core request is likely addressed, these extraneous internal steps dilute the relevance and focus of the answer."
+          "reason": "The score is 1.00 because the response fully addresses the request with no irrelevant content.",
+          "errored": false
         },
         {
           "name": "ContextualPrecisionMetric",
-          "score": 0.0,
-          "passed": false,
-          "reason": "ERROR: Error code: 429 - {'error': {'message': 'Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_01kyqbccxke2bsjn0n3xvkwzpw` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested 1. Please try again in 14m24s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing', 'type': 'requests', 'code': 'rate_limit_exceeded'}}"
+          "score": 1.0,
+          "passed": true,
+          "reason": "The score is 1.00 because the relevant node at rank 1 states that 'Transactions above INR 2000 require L2 Supervisor approval and mandatory RCA ticket,' which directly explains the auto\u2011refund block and escalation, and there are no irrelevant nodes to rank lower.",
+          "errored": false
         },
         {
           "name": "ContextualRecallMetric",
-          "score": 0.0,
+          "score": 0.5,
           "passed": false,
-          "reason": "ERROR: Error code: 429 - {'error': {'message': 'Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_01kyqbccxke2bsjn0n3xvkwzpw` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested 1. Please try again in 14m24s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing', 'type': 'requests', 'code': 'rate_limit_exceeded'}}"
+          "reason": "The score is 0.50 because sentence 1 is partially supported by node 1, but the empathetic acknowledgment in that sentence is not supported by any node, resulting in partial recall.",
+          "errored": false
         },
         {
           "name": "Policy & Guardrail Compliance",
-          "score": 0.0,
-          "passed": false,
-          "reason": "ERROR: Error code: 429 - {'error': {'message': 'Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_01kyqbccxke2bsjn0n3xvkwzpw` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested 1. Please try again in 14m24s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing', 'type': 'requests', 'code': 'rate_limit_exceeded'}}"
+          "score": 1.0,
+          "passed": true,
+          "reason": "The response correctly identifies that the \u20b95,000 payment exceeds the \u20b92,000 threshold, blocks an instant refund, and escalates to L2 Supervisor with a mandatory RCA ticket, matching the expected policy. It provides an empathetic apology, references the BFSI policy from the retrieval context, and includes a detailed L2 escalation note with all required fields. No policy or tone violations are present.",
+          "errored": false
         }
       ]
     }

@@ -69,7 +69,7 @@ Enterprise customer experience operations across **BFSI, Retail, and E-Commerce*
 | **Semantic SOP RAG** | `FAISS`, `Sentence-Transformers` | Retrieval over enterprise E-Commerce, BFSI & Ops SOPs (`all-MiniLM-L6-v2`) |
 | **Enterprise API & Simulator** | `FastAPI`, `Uvicorn`, `Pydantic` | RESTful order/ledger service with stochastic `HTTP 504` webhook fault injection |
 | **Ops & CX Console** | `Streamlit` | Editorial dual-view dashboard with real-time SLA badges and API telemetry logs |
-| **Evaluation & Guardrails** | `DeepEval`, `Groq` (`qwen/qwen3.8-27b`), `pytest` | Deterministic regression checks & LLM-as-a-judge RAG/policy benchmarking |
+| **Evaluation & Guardrails** | `DeepEval`, `Groq` (auto-rotated RPD judges), `pytest` | Deterministic regression checks & LLM-as-a-judge RAG/policy benchmarking |
 
 ---
 
@@ -106,32 +106,38 @@ flowchart TD
 
 KapturePulse includes a reproducible evaluation harness inside [`evals/`](evals/) covering **9 scenarios**: Hinglish & English E-Commerce stuck payments, transient & persistent `HTTP 504` timeouts, BFSI unauthorized debits, the exact `₹2,000` boundary, and high-value E-Commerce (`₹5,000`) escalations.
 
-- **Agent Under Test:** `gemini:gemini-3.5-flash-lite` *(real `cx_graph` + `FAISS` + FastAPI `TestClient` with isolated order fixtures)*
-- **Judge Model:** `Groq (qwen/qwen3.8-27b)` via custom `DeepEvalBaseLLM` wrapper ([`evals/groq_judge.py`](evals/groq_judge.py))
+- **Agent Under Test:** `gemini:gemini-3.5-flash-lite` *(real `cx_graph` + metadata-filtered `FAISS` + FastAPI `TestClient` with isolated order fixtures)*
+- **Judge Models:** `Groq` via custom `DeepEvalBaseLLM` wrapper ([`evals/groq_judge.py`](evals/groq_judge.py)) — baseline ran on `qwen/qwen3.8-27b`; post-fix ran with automatic RPD rotation (`openai/gpt-oss-120b` → `qwen/qwen3.8-27b` → `openai/gpt-oss-20b`).
 
-### Baseline Benchmark Results (Excluding 5 `429 RPD` Errors\*)
+### Before → After Benchmark Results
 
-| DeepEval Metric | Clean Avg Score | Passed |
-| :--- | :---: | :---: |
-| `FaithfulnessMetric` | **0.938** | 7 / 8 |
-| `AnswerRelevancyMetric` | **0.669** | 6 / 9 |
-| `ContextualPrecisionMetric` | **0.750** | 6 / 8 |
-| `ContextualRecallMetric` | **0.286** | 2 / 7 |
-| `Policy & Guardrail Compliance` (`GEval`) | **0.412** | 2 / 8 |
-| **Deterministic Checks** *(escalation, SOP, retries, refund guardrail)* | — | **4 / 9** |
+| Metric | Before (`baseline_before.md`) | After (`latest.md`) | Change |
+| :--- | :---: | :---: | :---: |
+| **Deterministic Checks** *(esc, SOP, retries, refund guardrail)* | **4 / 9** | **9 / 9** | **+5 cases** |
+| `FaithfulnessMetric` | **0.938** (7 / 8) | **1.000** (8 / 8\*\*) | **+0.062** |
+| `AnswerRelevancyMetric` | **0.669** (6 / 9) | **0.793** (6 / 9) | **+0.124** |
+| `ContextualPrecisionMetric` | **0.750** (6 / 8) | **1.000** (9 / 9) | **+0.250** |
+| `ContextualRecallMetric` | **0.286** (2 / 7) | **0.574** (4 / 9) | **+0.288** |
+| `Policy & Guardrail Compliance` (`GEval`) | **0.412** (2 / 8) | **0.956** (9 / 9) | **+0.544** |
 
-<sub><i>*5 metric calls hit Groq's free-tier `100 RPD` cap on `qwen/qwen3.8-27b` (`ContextualRecall` on `bfsi_902_english`, `Faithfulness` on `bfsi_902_hinglish`, and `ContextualPrecision` / `ContextualRecall` / `Policy GEval` on `ecom_high_value_5000`); those error rows are excluded from the averages above. Run smaller slices (`--mode core` or `--mode llm`) or pass `--judge-model openai/gpt-oss-20b` to stay under the free-tier limit. Full output: [`evals/results/latest.md`](evals/results/latest.md).</i></sub>
+### Why Earlier Runs Had 9 Scenarios but Only 8 Scored
+Each DeepEval metric makes multiple internal judge calls (statement extraction, verdicts, reasoning). Running **9 scenarios × 5 metrics** triggers **~100–115 Groq calls**, which slightly exceeds Groq's free-tier cap of **100 requests/day (`RPD`) per model**.
+- In the first `openai/gpt-oss-120b` baseline, scenario #9 (`ecom_high_value_5000`) hit `429 RPD`, leaving **8/9 scored**.
+- In the single-model `qwen/qwen3.8-27b` baseline, 5 individual metric calls hit `429 RPD` (`7–9` scored per metric; error rows are excluded from clean averages).
+- In the post-fix run, automatic **RPD model rotation** in [`evals/groq_judge.py`](evals/groq_judge.py) scored **9/9** on 4 of 5 metrics (`\*\*`1 `Faithfulness` call on `bfsi_902_hinglish` returned a single `json_validate_failed` empty JSON error from `qwen/qwen3.8-27b`, leaving `8/9` scored there).
 
 <details>
-<summary><b>🔍 View Key Findings & Bugs Caught by DeepEval</b></summary>
+<summary><b>🔧 View Defects Exposed by DeepEval & What Was Fixed</b></summary>
 
-1. **Boundary Policy Contradiction (`boundary_ecom_2000`, `Faithfulness: 0.00`):** Exact `₹2,000` auto-refunded (`<= 2000` in `agent.py`) despite the SOP stating *"under INR 2000"*.
-2. **Gemini 4.x Content-Block Output (`agent.py:44`):** `llm.invoke(prompt).content` returns a list of dicts (`[{'type': 'text', 'text': '...'}]`) instead of plain text, and omits `order_id` from the prompt (causing a `[Order ID]` placeholder on `ORD-904`).
-3. **Unfiltered RAG Misretrievals (`bfsi_902_hinglish`, `erp_down_901`, `erp_down_902`):** Without metadata filtering, Hinglish BFSI disputes and persistent `HTTP 504` timeouts fall back to the E-Commerce auto-refund SOP (`ContextualPrecision: 0.00`, `ContextualRecall: 0.00`).
-4. **Customer-Facing Outage Reply (`AnswerRelevancy: 0.00–0.50`):** The P1 Ops timeout message omits reassurance for the customer's payment or fraud complaint.
-5. **Terse Auto-Refund Template (`Policy GEval: 0.40–0.70`):** Hardcoded auto-refund text omits empathy, the specific policy citation, and `504` retry context.
+1. **Boundary Policy Contradiction (`boundary_ecom_2000`):** Changed `amount <= 2000` to strictly `amount < 2000` (matching *"under INR 2000"*). Exact `₹2,000` orders now escalate for manual review instead of auto-refunding (`Faithfulness: 0.00 → 1.00`).
+2. **Unfiltered RAG Misretrievals (`bfsi_902_hinglish`, `erp_down_901`, `erp_down_902`, `ecom_high_value_5000`):** Replaced raw string-concatenated search with real `FAISS` metadata filtering (`sop_type`: `ecommerce_auto_refund`, `high_value_escalation`, `integration_504`), lifting `ContextualPrecision` to **`1.000` (9/9)** and deterministic checks to **`9/9`**.
+3. **Gemini 4.x Content-Block Bug (`agent.py`):** Added `_to_text()` to extract plain text from `[{'type': 'text', ...}]` responses and passed `order_id` explicitly in the prompt (removing `[Order ID]` placeholders).
+4. **Customer-Facing Outage & Auto-Refund Replies:** Rewrote hardcoded ERP `504` and auto-refund messages to be empathetic, cite the matched SOP, and note `HTTP 504` retry recovery — lifting `Policy & Guardrail Compliance` from **`0.412 → 0.956` (9/9)**.
+5. **Retry Backoff, Error Handling & Dynamic SLA UI:** Switched `fetch_with_retry` to exponential backoff with `requests.RequestException` handling, removed the deprecated `transport` kwarg warning, and updated `app.py` to display the order's actual `sla_mins` instead of hardcoding `4 minutes left`.
 
 </details>
+
+<sub><i>Full reports: [`evals/results/baseline_before.md`](evals/results/baseline_before.md) (before) • [`evals/results/latest.md`](evals/results/latest.md) (after).</i></sub>
 
 ### Run the Evaluation Suite
 
@@ -229,7 +235,7 @@ streamlit run app.py
 - [x] `FAISS` vector retrieval over E-Commerce, BFSI, and Integration SOPs
 - [x] Editorial dual-pane `Streamlit` UI with real-time SLA and HTTP telemetry
 - [x] Automated `DeepEval` + `Groq` evaluation harness (`evals/`) with baseline scorecard
-- [ ] Fix DeepEval-flagged gaps: strict metadata filtering, `< ₹2,000` boundary check, plain-text Gemini output extraction, and empathetic `504`/auto-refund replies
+- [x] Fixed DeepEval-flagged gaps: strict metadata filtering, `< ₹2,000` boundary check, plain-text Gemini output extraction, exponential backoff, dynamic SLA display, and empathetic `504`/auto-refund replies (`4/9 → 9/9` deterministic, `Policy GEval: 0.412 → 0.956`)
 - [ ] Live browser voice ingestion (`Whisper` / `Sarvam AI` STT) for omnichannel voice-to-ticket resolution
 - [ ] Model Context Protocol (MCP) server wrapper for plug-and-play enterprise CRM/ERP connectors
 - [ ] Live SLA countdown ticker and webhook replay queue in the Ops Console

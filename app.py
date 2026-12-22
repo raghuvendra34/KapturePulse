@@ -159,8 +159,14 @@ with col2:
         esc = html.escape
         escalated = bool(out["escalated"])
         stamp_cls, verdict = ("hot", "Escalated") if escalated else ("ok", "Resolved")
+        sla_mins = (out.get("order_data") or {}).get("sla_mins")
+        sla_note = (
+            f"SLA is critical, {sla_mins} minutes left."
+            if sla_mins is not None
+            else "P1 Ops Incident logged — SLA monitoring active."
+        )
         sla_head, sla_note = (
-            ("Sent to L2 Ops", "SLA is critical, 4 minutes left.")
+            ("Sent to L2 Ops", sla_note)
             if escalated
             else ("Closed on first contact", "SLA is safe.")
         )
